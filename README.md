@@ -1,363 +1,175 @@
-# 🛡️ UPI Fraud Detection System
+# UPI Fraud Detection System
 
-An ML-based UPI transaction fraud detection system that estimates fraud risk and uses **business-cost-based threshold tuning** to make fraud decisions.
+An interactive machine-learning demonstration that estimates transaction fraud probability and applies business-cost-based threshold selection.
 
-## 🚀 Live Demo
+> **Important:** This is an educational prototype, not a production fraud-prevention system. The current validation ROC-AUC is approximately **0.514**, so the present model has weak discrimination and must not be used to approve, decline, or block real financial transactions.
 
-🔗 **Streamlit App:** https://upi-fraud-detection2-szntf72pg6hauybuxghend.streamlit.app/
+## Live demo
 
----
+[Open the Streamlit application](https://upi-fraud-detection2-szntf72pg6hauybuxghend.streamlit.app/)
 
-## 📌 Overview
+## What it demonstrates
 
-Financial fraud detection is an **imbalanced classification problem**, where fraudulent transactions are much less common than legitimate transactions.
+- Binary classification for transaction fraud risk
+- Preprocessing and inference through a saved scikit-learn model pipeline
+- Probability-based predictions
+- Imbalanced-class evaluation concepts
+- False-positive and false-negative business costs
+- Validation-set threshold selection
+- Interactive predictions through Streamlit
 
-A model that focuses only on accuracy can be misleading. For example, predicting every transaction as legitimate could produce high accuracy while detecting almost no fraud.
-
-This project focuses on:
-
-- Fraud probability estimation
-- Imbalanced classification
-- Precision and recall
-- False-positive and false-negative costs
-- Business-cost-based threshold selection
-- Interactive Streamlit deployment
-
----
-
-## 🧠 Project Workflow
+## Workflow
 
 ```text
-Transaction Input
-      ↓
-Data Preprocessing
-      ↓
-Machine Learning Model
-      ↓
-Fraud Probability
-      ↓
-Business Cost Evaluation
-      ↓
-Optimized Decision Threshold
-      ↓
-Fraud / Legitimate Decision
+Transaction details
+       |
+       v
+Saved preprocessing + Random Forest pipeline
+       |
+       v
+Fraud probability
+       |
+       v
+Business-cost threshold selection
+       |
+       v
+Potential fraud / appears legitimate
 ```
 
-## ⚙️ Technologies Used
+## Model and decision threshold
+
+The application loads a serialized model bundle containing the fitted model, feature names, validation threshold table, and validation ROC-AUC.
+
+The selected threshold minimizes the cost calculated from the validation threshold table:
+
+```text
+Total cost = (false negatives × FN cost)
+           + (false positives × FP cost)
+```
+
+A false negative is a fraudulent transaction that is missed. A false positive is a legitimate transaction that is incorrectly flagged. Increasing the relative false-negative cost generally makes the decision rule more sensitive to possible fraud.
+
+The threshold is a decision-policy setting; it does not improve the model's underlying ability to distinguish fraud from legitimate transactions.
+
+## Current model performance
+
+| Metric | Current reported result |
+|---|---:|
+| Validation ROC-AUC | Approximately 0.514 |
+
+This result is close to chance-level ranking performance. A stronger and more representative dataset, leakage checks, time-aware validation, feature engineering, and model comparison are needed before making any claims about practical fraud-detection effectiveness.
+
+Do not interpret the probability as a calibrated real-world likelihood unless calibration has been separately evaluated.
+
+## Application inputs
+
+The Streamlit form accepts the following transaction attributes:
+
+- Transaction amount
+- Transaction type
+- Transaction time
+- Device used
+- Location
+- Previous fraudulent transactions
+- Account age
+- Number of transactions in the last 24 hours
+- Payment method
+
+The application displays the estimated fraud probability, selected threshold, and a risk decision.
+
+The categorical values and feature names must remain consistent with those used to train the saved model. Do not add new categories or change the input schema without retraining and validating the pipeline.
+
+## Technology stack
 
 - Python
-- Pandas
-- NumPy
-- Scikit-learn
-- Joblib
 - Streamlit
+- Pandas and NumPy
+- scikit-learn
+- Joblib
 - Random Forest
-- GitHub
-- Streamlit Cloud
 
-## 📊 Dataset
-
-The project uses a UPI transaction dataset containing features such as:
-
-- Transaction ID
-- User ID
-- Transaction Amount
-- Transaction Type
-- Time of Transaction
-- Device Used
-- Location
-- Previous Fraudulent Transactions
-- Account Age
-- Number of Transactions in Last 24 Hours
-- Payment Method
-- Fraudulent Label
-
-The target variable is:
-
-**Fraudulent**
-
-where:
-
-- 0 → Legitimate
-- 1 → Fraudulent
-
-## ⚖️ Handling Imbalanced Data
-
-Fraudulent transactions represent a smaller portion of the dataset than legitimate transactions.
-
-Therefore, accuracy alone is not used as the primary evaluation metric.
-
-The project considers:
-
-- Fraud Recall
-- Precision
-- False Positive Rate
-- ROC-AUC
-- Average Precision
-- Confusion Matrix
-
-The Random Forest model uses class balancing to give more importance to the minority fraud class.
-
-## 🎯 Business-Cost-Based Thresholding
-
-Instead of automatically using:
+## Repository files
 
 ```text
-Probability ≥ 0.50 → Fraud
-```
-
-the system evaluates different probability thresholds.
-
-For example:
-
-```text
-Probability ≥ 0.30 → Potential Fraud
-Probability < 0.30 → Legitimate
-```
-
-The best threshold depends on the business cost of:
-
-**False Negative**
-
-A fraudulent transaction is allowed through.
-
-This can result in financial loss.
-
-**False Positive**
-
-A legitimate transaction is incorrectly flagged.
-
-This can result in unnecessary reviews or customer friction.
-
-The application therefore allows the decision threshold to be selected based on these relative costs.
-
-## 🖥️ Streamlit Application
-
-The application provides an interactive interface where users can enter transaction information and receive:
-
-- Fraud probability
-- Risk level
-- Decision threshold
-- Fraud/legitimate prediction
-- Business-cost information
-
-Example:
-
-🚨 **Potential Fraud Detected**
-
-```text
-Fraud Risk Score: 78.4%
-Decision Threshold: 35%
-
-Risk Level: HIGH
-```
-
-or:
-
-✅ **Transaction Appears Legitimate**
-
-```text
-Fraud Risk Score: 12.7%
-Decision Threshold: 35%
-
-Risk Level: LOW
-```
-
-## 📈 Model Performance
-
-The current dataset has relatively weak predictive signal.
-
-**Validation performance:**
-
-```text
-ROC-AUC ≈ 0.514
-```
-
-This means the current dataset/model combination has limited ability to distinguish fraudulent transactions from legitimate ones.
-
-This project therefore demonstrates the fraud-detection pipeline and business-cost-based thresholding methodology, rather than claiming production-level fraud detection performance.
-
-No artificial performance claims are made from this dataset.
-
-## 🧪 Test Transactions
-
-### 🚨 Fraud Case — T7
-
-- Transaction Amount: ₹544.81
-- Transaction Type: Bill Payment
-- Time: 02:00
-- Device: Tablet
-- Location: Boston
-- Previous Fraudulent Transactions: 3
-- Account Age: 6
-- Transactions Last 24H: 9
-- Payment Method: UPI
-
-**Actual Dataset Label:** Fraudulent
-
-### 🚨 Fraud Case — T28
-
-- Transaction Amount: ₹4519.04
-- Transaction Type: Bill Payment
-- Time: 13:00
-- Device: Tablet
-- Location: Boston
-- Previous Fraudulent Transactions: 0
-- Account Age: 81
-- Transactions Last 24H: 10
-- Payment Method: Credit Card
-
-**Actual Dataset Label:** Fraudulent
-
-### 🚨 Fraud Case — T44
-
-- Transaction Amount: ₹4413.05
-- Transaction Type: Bank Transfer
-- Time: 21:00
-- Device: Desktop
-- Location: Boston
-- Previous Fraudulent Transactions: 4
-- Account Age: 46
-- Transactions Last 24H: 11
-- Payment Method: Credit Card
-
-**Actual Dataset Label:** Fraudulent
-
-### ✅ Example Legitimate Transaction — T1
-
-- Transaction Amount: ₹1292.76
-- Transaction Type: ATM Withdrawal
-- Time: 16:00
-- Device: Tablet
-- Location: San Francisco
-- Previous Fraudulent Transactions: 0
-- Account Age: 119
-- Transactions Last 24H: 13
-- Payment Method: Debit Card
-
-**Actual Dataset Label:** Legitimate
-
-## 📁 Project Structure
-
-```text
-upi-fraud-detection/
-│
-├── app.py
-├── model.pkl
-├── requirements.txt
+upi-fraud-detection2/
+├── app (1).py       # Streamlit application entry point
+├── model (1).pkl    # Serialized model bundle
+├── requirements.txt # Runtime dependencies
 └── README.md
 ```
 
-## 🔧 Installation
+The filenames above reflect the current repository and deployment configuration. The Streamlit Cloud main-file setting must point to `app (1).py`.
 
-Clone the repository:
+## Run locally
+
+Use a Python environment compatible with the pinned dependencies.
 
 ```bash
 git clone https://github.com/anujkumardubey152-bot/upi-fraud-detection2.git
 cd upi-fraud-detection2
+
+python -m venv .venv
 ```
 
-Install dependencies:
+Activate the environment:
+
+**Windows PowerShell**
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux**
+```bash
+source .venv/bin/activate
+```
+
+Install dependencies and start the application:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+streamlit run "app (1).py"
 ```
 
-Run the Streamlit application:
+Keep `model (1).pkl` in the repository root, alongside the application file.
 
-```bash
-streamlit run app.py
-```
+## Deployment notes
 
-The application will open in your browser.
+The current dependency file pins scikit-learn to **1.8.0**, matching the version recorded in the deployment warning for the model artifact. Loading scikit-learn pickle/joblib artifacts across different scikit-learn versions is unsupported and can fail or produce incorrect behavior.
 
-## 📦 Requirements
+If deployment logs still show a different scikit-learn version:
 
-```text
-streamlit
-pandas
-numpy
-scikit-learn
-joblib
-```
+1. Confirm Streamlit Cloud is deploying the latest commit from the `main` branch.
+2. Confirm the app's dependency file is `requirements.txt` at the repository root.
+3. Reboot the app and clear/rebuild its dependency environment if the platform offers that option.
+4. Check the installed scikit-learn version in the fresh logs.
 
-## ☁️ Streamlit Cloud Deployment
+If the artifact still cannot be loaded, retrain and export the complete model bundle using the same dependency versions as the deployment environment. Do not try to bypass the pickle error by editing the serialized file.
 
-1. Push the project to GitHub.
-2. Open Streamlit Community Cloud.
-3. Select the GitHub repository.
-4. Select the main branch.
-5. Set the main file to:
+Only load pickle/joblib files from sources you trust. Deserializing an untrusted artifact can execute arbitrary code.
 
-```text
-app.py
-```
+## Responsible-use limitations
 
-6. Deploy the application.
+- The current validation ROC-AUC is weak.
+- A model score is not proof that a transaction is fraudulent.
+- The application does not connect to a bank, UPI provider, payment gateway, or live transaction stream.
+- No real transaction is blocked or modified.
+- Real deployment would require representative data, rigorous temporal and out-of-distribution testing, calibration, monitoring, security review, privacy controls, and human-governed decision policies.
 
-Make sure these files are in the same directory:
+## Future work
 
-```text
-app.py
-model.pkl
-requirements.txt
-```
+- Improve data quality and behavioral fraud signals
+- Use time-aware train/validation/test splits
+- Report precision, recall, F1, PR-AUC, confusion matrix, and confidence intervals
+- Compare baseline models with Random Forest and gradient-boosted models
+- Evaluate probability calibration and threshold stability
+- Add explainability after validating the model
+- Add drift monitoring and a secure inference API
 
-## 🔮 Future Improvements
+## Author
 
-The project can be improved by:
+**Anuj Kumar Dubey**  
+B.Tech CSE student | AI/ML enthusiast
 
-- Using a dataset with stronger behavioral fraud signals
-- Feature engineering from transaction history
-- Time-based fraud patterns
-- User spending behavior analysis
-- Anomaly detection
-- XGBoost / LightGBM models
-- Precision-Recall optimization
-- Cost-sensitive learning
-- SHAP-based explainability
-- Real-time fraud monitoring
-- Model drift detection
-- API deployment
-- Database integration
-
-## 🎓 Key ML Concepts Demonstrated
-
-This project demonstrates practical understanding of:
-
-- Supervised Machine Learning
-- Binary Classification
-- Imbalanced Classification
-- Random Forest
-- Probability-Based Prediction
-- Precision
-- Recall
-- ROC-AUC
-- False Positives
-- False Negatives
-- Decision Threshold Optimization
-- Business Cost Optimization
-- Model Deployment
-- Streamlit
-
-## 👨‍💻 Author
-
-**Anuj Kumar Dubey**
-
-B.Tech CSE Student
-
-Interested in AI/ML, Generative AI, LLMs, RAG and MLOps.
-
-**GitHub:**
-
-https://github.com/anujkumardubey152-bot
-
-**LinkedIn:**
-
-https://www.linkedin.com/in/anuj-kumar-dubey-58043b377/
-
-## ⭐ Note
-
-This project is intended for educational and demonstration purposes.
-
-The current dataset has weak predictive signal, so the model should not be considered suitable for real-world financial fraud prevention without further data collection, feature engineering, validation and testing.
+- [GitHub](https://github.com/anujkumardubey152-bot)
+- [LinkedIn](https://www.linkedin.com/in/anuj-kumar-dubey-58043b377/)
+- [Portfolio](https://myportfolio-gamma-three-64.vercel.app/)
