@@ -86,8 +86,3 @@ if submitted:
 st.divider()
 st.subheader("Model information")
 st.write(f"Validation ROC-AUC: **{bundle['auc']:.3f}**")
-st.caption(
-    "Important: the supplied dataset has very weak predictive signal. "
-    "This app demonstrates the ML pipeline and business-cost thresholding, "
-    "but the current dataset is not strong enough to support an 85% fraud-capture claim."
-)
